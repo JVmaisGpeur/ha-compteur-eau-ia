@@ -48,6 +48,12 @@ def _no_error(caplog):
     assert not errors, errors
 
 
+async def _setup_core(hass: HomeAssistant) -> None:
+    """Comme au démarrage de Home Assistant : le cœur (entités exposées, utile à la tâche IA) puis le serveur web."""
+    assert await async_setup_component(hass, "homeassistant", {})
+    assert await async_setup_component(hass, "http", {})
+
+
 ADV_READING = {"interval_minutes": 20, "max_flow": 3, "confirm_delay": 120, "keep_images": 0}
 
 
@@ -66,7 +72,7 @@ async def _run_wizard(hass: HomeAssistant):
 
 
 async def test_assistant_et_chargement(hass: HomeAssistant, hass_client, caplog) -> None:
-    assert await async_setup_component(hass, "http", {})
+    await _setup_core(hass)
     entry = await _run_wizard(hass)
     await hass.async_block_till_done()
     assert "advanced" not in entry.data
@@ -84,7 +90,7 @@ async def test_assistant_et_chargement(hass: HomeAssistant, hass_client, caplog)
 
 
 async def test_options(hass: HomeAssistant, caplog) -> None:
-    assert await async_setup_component(hass, "http", {})
+    await _setup_core(hass)
     entry = await _run_wizard(hass)
     await hass.async_block_till_done()
     r = _ui(await hass.config_entries.options.async_init(entry.entry_id))
