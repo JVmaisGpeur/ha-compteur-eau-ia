@@ -13,30 +13,50 @@
         "title": "Camera and flash",
         "data": {
           "camera_entity": "Camera",
-          "flash_entity": "Flash (light or switch, optional)",
-          "flash_brightness": "Flash brightness",
-          "flash_delay": "Delay between flash on and photo"
+          "flash_entity": "Flash (light or switch, optional)"
         },
         "data_description": {
           "camera_entity": "For example the camera of the bundled ESPHome firmware (esphome folder of the repository).",
-          "flash_entity": "Turned on just before each photo, then off. With the bundled ESPHome firmware: the \"Flash\" light.",
-          "flash_brightness": "For a dimmable light. Lower it if the meter glass shows glare. Adjustable live later with setup mode.",
-          "flash_delay": "Gives the camera time to adjust its exposure."
+          "flash_entity": "Turned on just before each photo, then off. With the bundled ESPHome firmware: the \"Flash\" light."
+        },
+        "sections": {
+          "advanced": {
+            "name": "Advanced settings",
+            "description": "Default values suit most meters.",
+            "data": {
+              "flash_brightness": "Flash brightness",
+              "flash_delay": "Delay between flash on and photo"
+            },
+            "data_description": {
+              "flash_brightness": "For a dimmable light. Lower it if the meter glass shows glare. Adjustable live later with setup mode.",
+              "flash_delay": "Gives the camera time to adjust its exposure."
+            }
+          }
         }
       },
       "source_url": {
         "title": "Photo address and flash",
         "data": {
           "image_url": "Photo address (URL)",
-          "flash_entity": "Flash (light or switch, optional)",
-          "flash_brightness": "Flash brightness",
-          "flash_delay": "Delay between flash on and photo"
+          "flash_entity": "Flash (light or switch, optional)"
         },
         "data_description": {
           "image_url": "Address returning a JPEG photo. AI-on-the-edge module: http://MODULE_IP/capture_with_flashlight",
-          "flash_entity": "Turned on just before each photo, then off. With the bundled ESPHome firmware: the \"Flash\" light.",
-          "flash_brightness": "For a dimmable light. Lower it if the meter glass shows glare. Adjustable live later with setup mode.",
-          "flash_delay": "Gives the camera time to adjust its exposure."
+          "flash_entity": "Turned on just before each photo, then off. With the bundled ESPHome firmware: the \"Flash\" light."
+        },
+        "sections": {
+          "advanced": {
+            "name": "Advanced settings",
+            "description": "Default values suit most meters.",
+            "data": {
+              "flash_brightness": "Flash brightness",
+              "flash_delay": "Delay between flash on and photo"
+            },
+            "data_description": {
+              "flash_brightness": "For a dimmable light. Lower it if the meter glass shows glare. Adjustable live later with setup mode.",
+              "flash_delay": "Gives the camera time to adjust its exposure."
+            }
+          }
         }
       },
       "reading": {
@@ -45,22 +65,32 @@
           "ai_task_entity": "AI to use (AI task)",
           "int_digits": "Cubic metre digits (black)",
           "dec_digits": "Decimal digits (red)",
-          "interval_minutes": "Interval between photos",
-          "max_flow": "Maximum plausible flow",
-          "confirm_delay": "Delay before the confirmation photo",
-          "keep_images": "Rejected photos to keep",
-          "extra_instructions": "Extra hints for the AI (optional)",
           "initial_index": "Current meter index (optional)"
         },
         "data_description": {
           "ai_task_entity": "Leave empty for the default AI (Settings → System → General → AI tasks). Example: Google Gemini, free within its quotas.",
           "int_digits": "Number of wheels counting whole cubic metres.",
           "dec_digits": "Red wheels or dials (tenths, hundredths, litres…). 0 if none.",
-          "max_flow": "A faster rise is checked with a second photo and rejected if confirmed. 3 m³/h suits a house.",
-          "confirm_delay": "A doubtful reading (unreadable, lower, too high) is redone after this delay.",
-          "keep_images": "Saved under Media → compteur_eau_ia to understand errors. 0 to disable.",
-          "extra_instructions": "Ex.: The index is on the upper line, ignore the lower wheels.",
           "initial_index": "Read on the meter. Otherwise the first index is validated by two matching readings."
+        },
+        "sections": {
+          "advanced": {
+            "name": "Advanced settings",
+            "description": "Default values suit most meters.",
+            "data": {
+              "interval_minutes": "Interval between photos",
+              "max_flow": "Maximum plausible flow",
+              "confirm_delay": "Delay before the confirmation photo",
+              "keep_images": "Rejected photos to keep",
+              "extra_instructions": "Extra hints for the AI (optional)"
+            },
+            "data_description": {
+              "max_flow": "A faster rise is checked with a second photo and rejected if confirmed. 3 m³/h suits a house.",
+              "confirm_delay": "A doubtful reading (unreadable, lower, too high) is redone after this delay.",
+              "keep_images": "Saved under Media → compteur_eau_ia to understand errors. 0 to disable.",
+              "extra_instructions": "Ex.: The index is on the upper line, ignore the lower wheels."
+            }
+          }
         }
       }
     },
@@ -82,12 +112,7 @@
           "flash_entity": "Flash (light or switch, optional)",
           "ai_task_entity": "AI to use (AI task)",
           "int_digits": "Cubic metre digits (black)",
-          "dec_digits": "Decimal digits (red)",
-          "interval_minutes": "Interval between photos",
-          "max_flow": "Maximum plausible flow",
-          "confirm_delay": "Delay before the confirmation photo",
-          "keep_images": "Rejected photos to keep",
-          "extra_instructions": "Extra hints for the AI (optional)"
+          "dec_digits": "Decimal digits (red)"
         },
         "data_description": {
           "camera_entity": "For example the camera of the bundled ESPHome firmware (esphome folder of the repository).",
@@ -95,11 +120,26 @@
           "flash_entity": "Turned on just before each photo, then off. With the bundled ESPHome firmware: the \"Flash\" light.",
           "ai_task_entity": "Leave empty for the default AI (Settings → System → General → AI tasks). Example: Google Gemini, free within its quotas.",
           "int_digits": "Number of wheels counting whole cubic metres.",
-          "dec_digits": "Red wheels or dials (tenths, hundredths, litres…). 0 if none.",
-          "max_flow": "A faster rise is checked with a second photo and rejected if confirmed. 3 m³/h suits a house.",
-          "confirm_delay": "A doubtful reading (unreadable, lower, too high) is redone after this delay.",
-          "keep_images": "Saved under Media → compteur_eau_ia to understand errors. 0 to disable.",
-          "extra_instructions": "Ex.: The index is on the upper line, ignore the lower wheels."
+          "dec_digits": "Red wheels or dials (tenths, hundredths, litres…). 0 if none."
+        },
+        "sections": {
+          "advanced": {
+            "name": "Advanced settings",
+            "description": "Default values suit most meters.",
+            "data": {
+              "interval_minutes": "Interval between photos",
+              "max_flow": "Maximum plausible flow",
+              "confirm_delay": "Delay before the confirmation photo",
+              "keep_images": "Rejected photos to keep",
+              "extra_instructions": "Extra hints for the AI (optional)"
+            },
+            "data_description": {
+              "max_flow": "A faster rise is checked with a second photo and rejected if confirmed. 3 m³/h suits a house.",
+              "confirm_delay": "A doubtful reading (unreadable, lower, too high) is redone after this delay.",
+              "keep_images": "Saved under Media → compteur_eau_ia to understand errors. 0 to disable.",
+              "extra_instructions": "Ex.: The index is on the upper line, ignore the lower wheels."
+            }
+          }
         }
       }
     },

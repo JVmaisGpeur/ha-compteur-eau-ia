@@ -1,13 +1,34 @@
 """Compteur d'eau IA : l'IA de Home Assistant lit l'index d'un compteur d'eau sur une photo."""
 from __future__ import annotations
 
+from pathlib import Path
+
+from homeassistant.components.frontend import add_extra_js_url
+from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers.typing import ConfigType
+from homeassistant.loader import async_get_integration
 
-from .const import PLATFORMS
+from .const import DOMAIN, PLATFORMS
 from .manager import WaterMeterManager
 
 type WaterMeterConfigEntry = ConfigEntry[WaterMeterManager]
+
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+FRONTEND = Path(__file__).parent / "frontend"
+CARD = "compteur-eau-ia-card.js"
+
+
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    """Carte fournie avec l'intégration : servie et chargée automatiquement, sans installation séparée."""
+    integration = await async_get_integration(hass, DOMAIN)
+    await hass.http.async_register_static_paths(
+        [StaticPathConfig(f"/{DOMAIN}/{CARD}", str(FRONTEND / CARD), cache_headers=False)]
+    )
+    add_extra_js_url(hass, f"/{DOMAIN}/{CARD}?v={integration.version}")
+    return True
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: WaterMeterConfigEntry) -> bool:

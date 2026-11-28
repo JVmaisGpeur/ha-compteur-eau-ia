@@ -40,14 +40,28 @@ Gardez votre firmware : l'intégration récupère la photo à l'adresse `http://
 2. Installez **Compteur d'eau IA**, puis redémarrez Home Assistant.
 3. **Paramètres → Appareils et services → Ajouter une intégration → Compteur d'eau IA**, puis :
    - **Source de la photo** : une caméra de Home Assistant, ou une adresse web ;
-   - **Flash** : avec le firmware ESPHome, choisissez la lumière « Flash », une intensité (commencez à 40 %, baissez en cas de reflet) et un délai (1,5 s) ;
-   - **Lecture** : nombre de chiffres noirs (m³) et rouges (décimales), intervalle (15 min), débit maximal plausible (3 m³/h pour une maison), et si possible l'**index actuel** lu sur le compteur.
+   - **Flash** : avec le firmware ESPHome, choisissez la lumière « Flash » ;
+   - **Lecture** : nombre de chiffres noirs (m³) et rouges (décimales), et si possible l'**index actuel** lu sur le compteur.
 
-Tout se modifie ensuite dans **Configurer**.
+Le reste a une valeur par défaut, dans **Réglages avancés** (replié) : intensité (40 %) et délai (1,5 s) du flash, intervalle (15 min), débit maximal plausible (3 m³/h pour une maison), délai de confirmation, photos conservées, précisions pour l'IA. Tout se modifie ensuite dans **Configurer**.
+
+## Carte
+
+La carte est fournie avec l'intégration, sans installation séparée : **Modifier le tableau de bord → Ajouter une carte → Compteur d'eau IA**. Elle trouve seule le compteur (choisissez-le dans l'éditeur s'il y en a plusieurs).
+
+- Toujours affichés : l'**index**, la consommation d'aujourd'hui, le débit moyen, l'heure de la dernière lecture validée, un bouton **Lire maintenant**, et l'**état** de la lecture avec sa raison et ce qu'il faut faire.
+- Blocs à activer dans l'éditeur : **Dernière photo** (ce que l'IA a reçu) et **Mode réglage** (aperçu en direct, flash, cadre de lecture, qualité de l'image).
+- Chaque bloc a son bouton « i » qui explique d'où viennent les chiffres. Français ou anglais selon la langue de Home Assistant, thèmes clair et sombre.
+
+```yaml
+type: custom:compteur-eau-ia-card
+show_photo: true
+show_setup: true
+```
 
 ## Mode réglage (position, flash, netteté)
 
-Sur la page de l'appareil (rubrique **Configuration**), ou avec la carte prête à l'emploi [`dashboard/reglage.yaml`](dashboard/reglage.yaml) :
+Dans la carte (bloc **Mode réglage** activé), ou sur la page de l'appareil (rubrique **Configuration**) :
 
 1. Activez **Mode réglage** : le flash reste allumé et la caméra **Aperçu** se rafraîchit chaque seconde. Les lectures programmées attendent, et le mode s'arrête seul au bout de 10 min.
 2. **Position** : orientez la caméra avec l'aperçu sous les yeux, puis ajustez le **cadre de lecture** (gauche, haut, largeur, hauteur en %) pour entourer uniquement les chiffres. Le cadre rouge apparaît sur l'aperçu, et seule cette zone est envoyée à l'IA : la lecture est plus fiable.

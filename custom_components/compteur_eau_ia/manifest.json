@@ -7,7 +7,9 @@
   "config_flow": true,
   "dependencies": [
     "ai_task",
-    "camera"
+    "camera",
+    "frontend",
+    "http"
   ],
   "documentation": "https://github.com/JVmaisGpeur/ha-compteur-eau-ia",
   "integration_type": "device",

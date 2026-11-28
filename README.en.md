@@ -40,14 +40,28 @@ Keep your firmware: the integration fetches `http://MODULE_IP/capture_with_flash
 2. Install **Compteur d'eau IA** and restart Home Assistant.
 3. **Settings → Devices & services → Add integration → Compteur d'eau IA**, then:
    - **Photo source**: a Home Assistant camera or a web address;
-   - **Flash**: with the ESPHome firmware, pick the "Flash" light, a brightness (start at 40 %, lower it on glare) and a delay (1.5 s);
-   - **Reading**: number of black (m³) and red (decimal) digits, interval (15 min), maximum plausible flow (3 m³/h for a house) and, if possible, the **current index** read on the meter.
+   - **Flash**: with the ESPHome firmware, pick the "Flash" light;
+   - **Reading**: number of black (m³) and red (decimal) digits and, if possible, the **current index** read on the meter.
 
-Everything can be changed later under **Configure**.
+Everything else has a default value, under **Advanced settings** (collapsed): flash brightness (40 %) and delay (1.5 s), interval (15 min), maximum plausible flow (3 m³/h for a house), confirmation delay, photos kept, hints for the AI. Everything can be changed later under **Configure**.
+
+## Card
+
+The card ships with the integration, nothing else to install: **Edit dashboard → Add card → Compteur d'eau IA**. It finds the meter by itself (pick it in the editor if there are several).
+
+- Always shown: the **index**, today's consumption, the average flow, the time of the last validated reading, a **Read now** button, and the reading **status** with its reason and what to do.
+- Blocks to turn on in the editor: **Last photo** (what the AI received) and **Setup mode** (live preview, flash, reading frame, image quality).
+- Every block has an "i" button explaining where the figures come from. French or English following the Home Assistant language, light and dark themes.
+
+```yaml
+type: custom:compteur-eau-ia-card
+show_photo: true
+show_setup: true
+```
 
 ## Setup mode (position, flash, focus)
 
-On the device page (**Configuration** section), or with the ready-made card [`dashboard/reglage.yaml`](dashboard/reglage.yaml) (French entity names, adapt them):
+In the card (**Setup mode** block turned on), or on the device page (**Configuration** section):
 
 1. Turn on **Setup mode**: the flash stays on and the **Preview** camera refreshes every second. Scheduled readings wait; the mode stops by itself after 10 min.
 2. **Position**: aim the camera while watching the preview, then adjust the **reading frame** (left, top, width, height in %) around the digits only. The red frame shows on the preview and only this area is sent to the AI.

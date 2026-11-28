@@ -13,30 +13,50 @@
         "title": "Caméra et flash",
         "data": {
           "camera_entity": "Caméra",
-          "flash_entity": "Flash (lumière ou interrupteur, facultatif)",
-          "flash_brightness": "Intensité du flash",
-          "flash_delay": "Délai entre l'allumage du flash et la photo"
+          "flash_entity": "Flash (lumière ou interrupteur, facultatif)"
         },
         "data_description": {
           "camera_entity": "Par exemple la caméra du firmware ESPHome fourni (dossier esphome du dépôt).",
-          "flash_entity": "Allumée juste avant chaque photo puis éteinte. Avec le firmware ESPHome fourni : la lumière « Flash ».",
-          "flash_brightness": "Pour une lumière variable. Baissez-la en cas de reflet sur la vitre du compteur. Réglable ensuite en direct avec le mode réglage.",
-          "flash_delay": "Laisse le temps à la caméra d'ajuster son exposition."
+          "flash_entity": "Allumée juste avant chaque photo puis éteinte. Avec le firmware ESPHome fourni : la lumière « Flash »."
+        },
+        "sections": {
+          "advanced": {
+            "name": "Réglages avancés",
+            "description": "Valeurs par défaut adaptées à la plupart des compteurs.",
+            "data": {
+              "flash_brightness": "Intensité du flash",
+              "flash_delay": "Délai entre l'allumage du flash et la photo"
+            },
+            "data_description": {
+              "flash_brightness": "Pour une lumière variable. Baissez-la en cas de reflet sur la vitre du compteur. Réglable ensuite en direct avec le mode réglage.",
+              "flash_delay": "Laisse le temps à la caméra d'ajuster son exposition."
+            }
+          }
         }
       },
       "source_url": {
         "title": "Adresse de la photo et flash",
         "data": {
           "image_url": "Adresse de la photo (URL)",
-          "flash_entity": "Flash (lumière ou interrupteur, facultatif)",
-          "flash_brightness": "Intensité du flash",
-          "flash_delay": "Délai entre l'allumage du flash et la photo"
+          "flash_entity": "Flash (lumière ou interrupteur, facultatif)"
         },
         "data_description": {
           "image_url": "Adresse qui renvoie une photo JPEG. Module AI-on-the-edge : http://IP_DU_MODULE/capture_with_flashlight",
-          "flash_entity": "Allumée juste avant chaque photo puis éteinte. Avec le firmware ESPHome fourni : la lumière « Flash ».",
-          "flash_brightness": "Pour une lumière variable. Baissez-la en cas de reflet sur la vitre du compteur. Réglable ensuite en direct avec le mode réglage.",
-          "flash_delay": "Laisse le temps à la caméra d'ajuster son exposition."
+          "flash_entity": "Allumée juste avant chaque photo puis éteinte. Avec le firmware ESPHome fourni : la lumière « Flash »."
+        },
+        "sections": {
+          "advanced": {
+            "name": "Réglages avancés",
+            "description": "Valeurs par défaut adaptées à la plupart des compteurs.",
+            "data": {
+              "flash_brightness": "Intensité du flash",
+              "flash_delay": "Délai entre l'allumage du flash et la photo"
+            },
+            "data_description": {
+              "flash_brightness": "Pour une lumière variable. Baissez-la en cas de reflet sur la vitre du compteur. Réglable ensuite en direct avec le mode réglage.",
+              "flash_delay": "Laisse le temps à la caméra d'ajuster son exposition."
+            }
+          }
         }
       },
       "reading": {
@@ -45,22 +65,32 @@
           "ai_task_entity": "IA à utiliser (tâche IA)",
           "int_digits": "Chiffres des m³ (noirs)",
           "dec_digits": "Chiffres après la virgule (rouges)",
-          "interval_minutes": "Intervalle entre deux photos",
-          "max_flow": "Débit maximal plausible",
-          "confirm_delay": "Délai avant la photo de confirmation",
-          "keep_images": "Photos rejetées à conserver",
-          "extra_instructions": "Précisions pour l'IA (facultatif)",
           "initial_index": "Index actuel du compteur (facultatif)"
         },
         "data_description": {
           "ai_task_entity": "Laissez vide pour l'IA par défaut (Paramètres → Système → Général → Tâches IA). Exemple : Google Gemini, gratuit dans la limite de ses quotas.",
           "int_digits": "Nombre de rouleaux qui comptent les mètres cubes entiers.",
           "dec_digits": "Rouleaux ou cadrans rouges (dixièmes, centièmes, litres…). 0 si aucun.",
-          "max_flow": "Une hausse plus rapide est vérifiée par une seconde photo puis rejetée si elle se confirme. 3 m³/h convient à une maison.",
-          "confirm_delay": "Une lecture douteuse (illisible, en baisse, trop forte) est refaite après ce délai.",
-          "keep_images": "Enregistrées dans Médias → compteur_eau_ia pour comprendre les erreurs. 0 pour désactiver.",
-          "extra_instructions": "En anglais de préférence. Ex. : The index is on the upper line, ignore the lower wheels.",
           "initial_index": "Lu sur le compteur. Sinon, le premier index sera validé par deux lectures concordantes."
+        },
+        "sections": {
+          "advanced": {
+            "name": "Réglages avancés",
+            "description": "Valeurs par défaut adaptées à la plupart des compteurs.",
+            "data": {
+              "interval_minutes": "Intervalle entre deux photos",
+              "max_flow": "Débit maximal plausible",
+              "confirm_delay": "Délai avant la photo de confirmation",
+              "keep_images": "Photos rejetées à conserver",
+              "extra_instructions": "Précisions pour l'IA (facultatif)"
+            },
+            "data_description": {
+              "max_flow": "Une hausse plus rapide est vérifiée par une seconde photo puis rejetée si elle se confirme. 3 m³/h convient à une maison.",
+              "confirm_delay": "Une lecture douteuse (illisible, en baisse, trop forte) est refaite après ce délai.",
+              "keep_images": "Enregistrées dans Médias → compteur_eau_ia pour comprendre les erreurs. 0 pour désactiver.",
+              "extra_instructions": "En anglais de préférence. Ex. : The index is on the upper line, ignore the lower wheels."
+            }
+          }
         }
       }
     },
@@ -82,12 +112,7 @@
           "flash_entity": "Flash (lumière ou interrupteur, facultatif)",
           "ai_task_entity": "IA à utiliser (tâche IA)",
           "int_digits": "Chiffres des m³ (noirs)",
-          "dec_digits": "Chiffres après la virgule (rouges)",
-          "interval_minutes": "Intervalle entre deux photos",
-          "max_flow": "Débit maximal plausible",
-          "confirm_delay": "Délai avant la photo de confirmation",
-          "keep_images": "Photos rejetées à conserver",
-          "extra_instructions": "Précisions pour l'IA (facultatif)"
+          "dec_digits": "Chiffres après la virgule (rouges)"
         },
         "data_description": {
           "camera_entity": "Par exemple la caméra du firmware ESPHome fourni (dossier esphome du dépôt).",
@@ -95,11 +120,26 @@
           "flash_entity": "Allumée juste avant chaque photo puis éteinte. Avec le firmware ESPHome fourni : la lumière « Flash ».",
           "ai_task_entity": "Laissez vide pour l'IA par défaut (Paramètres → Système → Général → Tâches IA). Exemple : Google Gemini, gratuit dans la limite de ses quotas.",
           "int_digits": "Nombre de rouleaux qui comptent les mètres cubes entiers.",
-          "dec_digits": "Rouleaux ou cadrans rouges (dixièmes, centièmes, litres…). 0 si aucun.",
-          "max_flow": "Une hausse plus rapide est vérifiée par une seconde photo puis rejetée si elle se confirme. 3 m³/h convient à une maison.",
-          "confirm_delay": "Une lecture douteuse (illisible, en baisse, trop forte) est refaite après ce délai.",
-          "keep_images": "Enregistrées dans Médias → compteur_eau_ia pour comprendre les erreurs. 0 pour désactiver.",
-          "extra_instructions": "En anglais de préférence. Ex. : The index is on the upper line, ignore the lower wheels."
+          "dec_digits": "Rouleaux ou cadrans rouges (dixièmes, centièmes, litres…). 0 si aucun."
+        },
+        "sections": {
+          "advanced": {
+            "name": "Réglages avancés",
+            "description": "Valeurs par défaut adaptées à la plupart des compteurs.",
+            "data": {
+              "interval_minutes": "Intervalle entre deux photos",
+              "max_flow": "Débit maximal plausible",
+              "confirm_delay": "Délai avant la photo de confirmation",
+              "keep_images": "Photos rejetées à conserver",
+              "extra_instructions": "Précisions pour l'IA (facultatif)"
+            },
+            "data_description": {
+              "max_flow": "Une hausse plus rapide est vérifiée par une seconde photo puis rejetée si elle se confirme. 3 m³/h convient à une maison.",
+              "confirm_delay": "Une lecture douteuse (illisible, en baisse, trop forte) est refaite après ce délai.",
+              "keep_images": "Enregistrées dans Médias → compteur_eau_ia pour comprendre les erreurs. 0 pour désactiver.",
+              "extra_instructions": "En anglais de préférence. Ex. : The index is on the upper line, ignore the lower wheels."
+            }
+          }
         }
       }
     },
