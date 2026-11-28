@@ -1,0 +1,242 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "AI Water Meter",
+        "description": "Home Assistant's AI reads your water meter index from a photo.",
+        "data": {
+          "name": "Name",
+          "source_type": "Photo source"
+        }
+      },
+      "source_camera": {
+        "title": "Camera and flash",
+        "data": {
+          "camera_entity": "Camera",
+          "flash_entity": "Flash (light or switch, optional)",
+          "flash_brightness": "Flash brightness",
+          "flash_delay": "Delay between flash on and photo"
+        },
+        "data_description": {
+          "camera_entity": "For example the camera of the bundled ESPHome firmware (esphome folder of the repository).",
+          "flash_entity": "Turned on just before each photo, then off. With the bundled ESPHome firmware: the \"Flash\" light.",
+          "flash_brightness": "For a dimmable light. Lower it if the meter glass shows glare. Adjustable live later with setup mode.",
+          "flash_delay": "Gives the camera time to adjust its exposure."
+        }
+      },
+      "source_url": {
+        "title": "Photo address and flash",
+        "data": {
+          "image_url": "Photo address (URL)",
+          "flash_entity": "Flash (light or switch, optional)",
+          "flash_brightness": "Flash brightness",
+          "flash_delay": "Delay between flash on and photo"
+        },
+        "data_description": {
+          "image_url": "Address returning a JPEG photo. AI-on-the-edge module: http://MODULE_IP/capture_with_flashlight",
+          "flash_entity": "Turned on just before each photo, then off. With the bundled ESPHome firmware: the \"Flash\" light.",
+          "flash_brightness": "For a dimmable light. Lower it if the meter glass shows glare. Adjustable live later with setup mode.",
+          "flash_delay": "Gives the camera time to adjust its exposure."
+        }
+      },
+      "reading": {
+        "title": "Reading and checks",
+        "data": {
+          "ai_task_entity": "AI to use (AI task)",
+          "int_digits": "Cubic metre digits (black)",
+          "dec_digits": "Decimal digits (red)",
+          "interval_minutes": "Interval between photos",
+          "max_flow": "Maximum plausible flow",
+          "confirm_delay": "Delay before the confirmation photo",
+          "keep_images": "Rejected photos to keep",
+          "extra_instructions": "Extra hints for the AI (optional)",
+          "initial_index": "Current meter index (optional)"
+        },
+        "data_description": {
+          "ai_task_entity": "Leave empty for the default AI (Settings → System → General → AI tasks). Example: Google Gemini, free within its quotas.",
+          "int_digits": "Number of wheels counting whole cubic metres.",
+          "dec_digits": "Red wheels or dials (tenths, hundredths, litres…). 0 if none.",
+          "max_flow": "A faster rise is checked with a second photo and rejected if confirmed. 3 m³/h suits a house.",
+          "confirm_delay": "A doubtful reading (unreadable, lower, too high) is redone after this delay.",
+          "keep_images": "Saved under Media → compteur_eau_ia to understand errors. 0 to disable.",
+          "extra_instructions": "Ex.: The index is on the upper line, ignore the lower wheels.",
+          "initial_index": "Read on the meter. Otherwise the first index is validated by two matching readings."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Unable to get a photo from this address.",
+      "not_image": "This address does not return a JPEG image."
+    },
+    "abort": {
+      "already_configured": "This source is already used by a meter."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Meter settings",
+        "data": {
+          "camera_entity": "Camera",
+          "image_url": "Photo address (URL)",
+          "flash_entity": "Flash (light or switch, optional)",
+          "ai_task_entity": "AI to use (AI task)",
+          "int_digits": "Cubic metre digits (black)",
+          "dec_digits": "Decimal digits (red)",
+          "interval_minutes": "Interval between photos",
+          "max_flow": "Maximum plausible flow",
+          "confirm_delay": "Delay before the confirmation photo",
+          "keep_images": "Rejected photos to keep",
+          "extra_instructions": "Extra hints for the AI (optional)"
+        },
+        "data_description": {
+          "camera_entity": "For example the camera of the bundled ESPHome firmware (esphome folder of the repository).",
+          "image_url": "Address returning a JPEG photo. AI-on-the-edge module: http://MODULE_IP/capture_with_flashlight",
+          "flash_entity": "Turned on just before each photo, then off. With the bundled ESPHome firmware: the \"Flash\" light.",
+          "ai_task_entity": "Leave empty for the default AI (Settings → System → General → AI tasks). Example: Google Gemini, free within its quotas.",
+          "int_digits": "Number of wheels counting whole cubic metres.",
+          "dec_digits": "Red wheels or dials (tenths, hundredths, litres…). 0 if none.",
+          "max_flow": "A faster rise is checked with a second photo and rejected if confirmed. 3 m³/h suits a house.",
+          "confirm_delay": "A doubtful reading (unreadable, lower, too high) is redone after this delay.",
+          "keep_images": "Saved under Media → compteur_eau_ia to understand errors. 0 to disable.",
+          "extra_instructions": "Ex.: The index is on the upper line, ignore the lower wheels."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Unable to get a photo from this address.",
+      "not_image": "This address does not return a JPEG image."
+    }
+  },
+  "selector": {
+    "source_type": {
+      "options": {
+        "camera": "A Home Assistant camera (e.g. bundled ESPHome firmware)",
+        "url": "A web address returning a photo (e.g. AI-on-the-edge module)"
+      }
+    }
+  },
+  "entity": {
+    "camera": {
+      "last_photo": {
+        "name": "Last photo (sent to the AI)"
+      },
+      "preview": {
+        "name": "Preview"
+      }
+    },
+    "button": {
+      "read_now": {
+        "name": "Read now"
+      }
+    },
+    "sensor": {
+      "index": {
+        "name": "Index"
+      },
+      "today": {
+        "name": "Consumption today"
+      },
+      "average_flow": {
+        "name": "Average flow"
+      },
+      "status": {
+        "name": "Status",
+        "state": {
+          "waiting": "Waiting",
+          "reading": "Reading",
+          "checking": "Checking (2nd photo)",
+          "ok": "OK",
+          "unreadable": "Unreadable",
+          "decrease": "Rejected: index lower",
+          "too_high": "Rejected: rise too high",
+          "error": "Error"
+        }
+      },
+      "last_reading": {
+        "name": "Last AI reading"
+      },
+      "last_valid": {
+        "name": "Last validated reading"
+      },
+      "sharpness": {
+        "name": "Sharpness"
+      },
+      "brightness": {
+        "name": "Brightness"
+      },
+      "glare": {
+        "name": "Glare"
+      }
+    },
+    "switch": {
+      "setup_mode": {
+        "name": "Setup mode"
+      }
+    },
+    "number": {
+      "flash_brightness": {
+        "name": "Flash brightness"
+      },
+      "flash_delay": {
+        "name": "Flash delay"
+      },
+      "crop_left": {
+        "name": "Reading frame – left"
+      },
+      "crop_top": {
+        "name": "Reading frame – top"
+      },
+      "crop_width": {
+        "name": "Reading frame – width"
+      },
+      "crop_height": {
+        "name": "Reading frame – height"
+      }
+    }
+  },
+  "services": {
+    "set_index": {
+      "name": "Set index",
+      "description": "Replaces the stored index with the value read on the meter.",
+      "fields": {
+        "value": {
+          "name": "Index",
+          "description": "Actual meter index, in m³."
+        }
+      }
+    },
+    "read": {
+      "name": "Read now (with result)",
+      "description": "Takes a photo, has the AI read the index and returns the result (index, fresh, status)."
+    },
+    "measure_start": {
+      "name": "Start a measurement",
+      "description": "Reads the meter and stores the starting index of a named measurement (e.g. washing_machine).",
+      "fields": {
+        "name": {
+          "name": "Name",
+          "description": "Measurement name, e.g. washing_machine."
+        },
+        "read": {
+          "name": "Read the meter",
+          "description": "Take a new reading (otherwise the last validated index is used)."
+        }
+      }
+    },
+    "measure_stop": {
+      "name": "Stop a measurement",
+      "description": "Reads the meter and returns the litres used since the start of the named measurement.",
+      "fields": {
+        "name": {
+          "name": "Name",
+          "description": "Measurement name, e.g. washing_machine."
+        },
+        "read": {
+          "name": "Read the meter",
+          "description": "Take a new reading (otherwise the last validated index is used)."
+        }
+      }
+    }
+  }
+}

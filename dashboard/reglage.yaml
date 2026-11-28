@@ -1,0 +1,35 @@
+# Carte « Réglage du compteur d'eau » (Modifier le tableau de bord → Ajouter une carte → Manuel).
+# Les noms d'entités correspondent à un compteur nommé « Compteur d'eau » avec Home Assistant en français :
+# adaptez-les si besoin (Paramètres → Appareils et services → Compteur d'eau IA → l'appareil).
+type: vertical-stack
+cards:
+  - type: picture-entity
+    entity: camera.compteur_d_eau_apercu
+    camera_view: live
+    show_name: false
+    show_state: false
+  - type: entities
+    title: Réglage
+    entities:
+      - entity: switch.compteur_d_eau_mode_reglage
+      - entity: number.compteur_d_eau_intensite_du_flash
+      - entity: number.compteur_d_eau_delai_du_flash
+      - type: section
+        label: Cadre de lecture
+      - entity: number.compteur_d_eau_cadre_de_lecture_gauche
+      - entity: number.compteur_d_eau_cadre_de_lecture_haut
+      - entity: number.compteur_d_eau_cadre_de_lecture_largeur
+      - entity: number.compteur_d_eau_cadre_de_lecture_hauteur
+      - type: section
+        label: Mesures de la zone
+      - entity: sensor.compteur_d_eau_nettete
+      - entity: sensor.compteur_d_eau_luminosite
+      - entity: sensor.compteur_d_eau_reflets
+  - type: horizontal-stack
+    cards:
+      - type: button
+        entity: button.compteur_d_eau_lire_maintenant
+        show_state: false
+      - type: picture-entity
+        entity: camera.compteur_d_eau_derniere_photo_envoyee_a_l_ia
+        name: Envoyée à l'IA

@@ -1,0 +1,107 @@
+# Firmware « caméra simple » pour ESP32-CAM (AI-Thinker) – Compteur d'eau IA
+# Simple camera firmware for ESP32-CAM (AI-Thinker) – AI Water Meter
+#
+# Le module ne fait que prendre la photo : c'est l'IA de Home Assistant qui lit l'index.
+# Il expose une caméra et une lumière « Flash » réglable (0–100 %), que l'intégration
+# allume à l'intensité choisie juste avant chaque photo.
+#
+# Fichier secrets.yaml attendu : wifi_ssid, wifi_password, api_key (clé de chiffrement de l'API).
+
+substitutions:
+  name: compteur-eau-cam
+  friendly_name: Compteur d'eau
+  # Orientation de l'image si la caméra est montée à l'envers / Image orientation
+  flip: "false"
+  mirror: "false"
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+
+esp32:
+  board: esp32cam
+  framework:
+    type: esp-idf
+
+psram:
+  mode: quad
+  speed: 80MHz
+
+logger:
+  level: INFO
+
+api:
+  encryption:
+    key: !secret api_key
+
+ota:
+  - platform: esphome
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  # Économie d'énergie Wi-Fi désactivée : réponses plus rapides et plus fiables.
+  power_save_mode: none
+  ap:
+    ssid: ${name}
+
+captive_portal:
+
+esp32_camera:
+  name: Caméra
+  external_clock:
+    pin: GPIO0
+    frequency: 20MHz
+  i2c_pins:
+    sda: GPIO26
+    scl: GPIO27
+  data_pins: [GPIO5, GPIO18, GPIO19, GPIO21, GPIO36, GPIO39, GPIO34, GPIO35]
+  vsync_pin: GPIO25
+  href_pin: GPIO23
+  pixel_clock_pin: GPIO22
+  power_down_pin: GPIO32
+  # 1024x768 : assez de détails pour les chiffres, image légère. Essayez 1280x1024 si les chiffres sont petits.
+  resolution: 1024x768
+  jpeg_quality: 10
+  vertical_flip: ${flip}
+  horizontal_mirror: ${mirror}
+  # Pas de flux continu : une image à la demande suffit (moins de chauffe, moins de Wi-Fi).
+  max_framerate: 1 fps
+  idle_framerate: 0.05 fps
+
+# LED flash de l'ESP32-CAM (GPIO4), en PWM sur le canal 2 pour ne pas gêner l'horloge de la caméra.
+output:
+  - platform: ledc
+    id: flash_pwm
+    pin: GPIO4
+    channel: 2
+    frequency: 5000Hz
+
+light:
+  - platform: monochromatic
+    name: Flash
+    output: flash_pwm
+    restore_mode: ALWAYS_OFF
+    default_transition_length: 0s
+    gamma_correct: 1.0
+
+# Petite LED rouge au dos : clignote en cas de problème.
+status_led:
+  pin:
+    number: GPIO33
+    inverted: true
+
+sensor:
+  - platform: wifi_signal
+    name: Signal Wi-Fi
+    update_interval: 5min
+    entity_category: diagnostic
+  - platform: uptime
+    name: Temps de fonctionnement
+    update_interval: 5min
+    entity_category: diagnostic
+
+button:
+  - platform: restart
+    name: Redémarrer
+    entity_category: config

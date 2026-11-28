@@ -1,0 +1,54 @@
+set_index:
+  target:
+    entity:
+      integration: compteur_eau_ia
+      domain: sensor
+  fields:
+    value:
+      required: true
+      example: 1234.567
+      selector:
+        number:
+          min: 0
+          max: 99999999
+          step: 0.001
+          mode: box
+          unit_of_measurement: "m³"
+
+read:
+  target:
+    entity:
+      integration: compteur_eau_ia
+      domain: sensor
+
+measure_start:
+  target:
+    entity:
+      integration: compteur_eau_ia
+      domain: sensor
+  fields:
+    name:
+      required: true
+      example: lave_linge
+      selector:
+        text:
+    read:
+      default: true
+      selector:
+        boolean:
+
+measure_stop:
+  target:
+    entity:
+      integration: compteur_eau_ia
+      domain: sensor
+  fields:
+    name:
+      required: true
+      example: lave_linge
+      selector:
+        text:
+    read:
+      default: true
+      selector:
+        boolean:

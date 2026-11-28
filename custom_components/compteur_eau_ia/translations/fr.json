@@ -1,0 +1,242 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Compteur d'eau IA",
+        "description": "L'IA de Home Assistant lit l'index de votre compteur d'eau sur une photo.",
+        "data": {
+          "name": "Nom",
+          "source_type": "Source de la photo"
+        }
+      },
+      "source_camera": {
+        "title": "Caméra et flash",
+        "data": {
+          "camera_entity": "Caméra",
+          "flash_entity": "Flash (lumière ou interrupteur, facultatif)",
+          "flash_brightness": "Intensité du flash",
+          "flash_delay": "Délai entre l'allumage du flash et la photo"
+        },
+        "data_description": {
+          "camera_entity": "Par exemple la caméra du firmware ESPHome fourni (dossier esphome du dépôt).",
+          "flash_entity": "Allumée juste avant chaque photo puis éteinte. Avec le firmware ESPHome fourni : la lumière « Flash ».",
+          "flash_brightness": "Pour une lumière variable. Baissez-la en cas de reflet sur la vitre du compteur. Réglable ensuite en direct avec le mode réglage.",
+          "flash_delay": "Laisse le temps à la caméra d'ajuster son exposition."
+        }
+      },
+      "source_url": {
+        "title": "Adresse de la photo et flash",
+        "data": {
+          "image_url": "Adresse de la photo (URL)",
+          "flash_entity": "Flash (lumière ou interrupteur, facultatif)",
+          "flash_brightness": "Intensité du flash",
+          "flash_delay": "Délai entre l'allumage du flash et la photo"
+        },
+        "data_description": {
+          "image_url": "Adresse qui renvoie une photo JPEG. Module AI-on-the-edge : http://IP_DU_MODULE/capture_with_flashlight",
+          "flash_entity": "Allumée juste avant chaque photo puis éteinte. Avec le firmware ESPHome fourni : la lumière « Flash ».",
+          "flash_brightness": "Pour une lumière variable. Baissez-la en cas de reflet sur la vitre du compteur. Réglable ensuite en direct avec le mode réglage.",
+          "flash_delay": "Laisse le temps à la caméra d'ajuster son exposition."
+        }
+      },
+      "reading": {
+        "title": "Lecture et contrôles",
+        "data": {
+          "ai_task_entity": "IA à utiliser (tâche IA)",
+          "int_digits": "Chiffres des m³ (noirs)",
+          "dec_digits": "Chiffres après la virgule (rouges)",
+          "interval_minutes": "Intervalle entre deux photos",
+          "max_flow": "Débit maximal plausible",
+          "confirm_delay": "Délai avant la photo de confirmation",
+          "keep_images": "Photos rejetées à conserver",
+          "extra_instructions": "Précisions pour l'IA (facultatif)",
+          "initial_index": "Index actuel du compteur (facultatif)"
+        },
+        "data_description": {
+          "ai_task_entity": "Laissez vide pour l'IA par défaut (Paramètres → Système → Général → Tâches IA). Exemple : Google Gemini, gratuit dans la limite de ses quotas.",
+          "int_digits": "Nombre de rouleaux qui comptent les mètres cubes entiers.",
+          "dec_digits": "Rouleaux ou cadrans rouges (dixièmes, centièmes, litres…). 0 si aucun.",
+          "max_flow": "Une hausse plus rapide est vérifiée par une seconde photo puis rejetée si elle se confirme. 3 m³/h convient à une maison.",
+          "confirm_delay": "Une lecture douteuse (illisible, en baisse, trop forte) est refaite après ce délai.",
+          "keep_images": "Enregistrées dans Médias → compteur_eau_ia pour comprendre les erreurs. 0 pour désactiver.",
+          "extra_instructions": "En anglais de préférence. Ex. : The index is on the upper line, ignore the lower wheels.",
+          "initial_index": "Lu sur le compteur. Sinon, le premier index sera validé par deux lectures concordantes."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Impossible d'obtenir une photo à cette adresse.",
+      "not_image": "Cette adresse ne renvoie pas une image JPEG."
+    },
+    "abort": {
+      "already_configured": "Cette source est déjà utilisée par un compteur."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Réglages du compteur",
+        "data": {
+          "camera_entity": "Caméra",
+          "image_url": "Adresse de la photo (URL)",
+          "flash_entity": "Flash (lumière ou interrupteur, facultatif)",
+          "ai_task_entity": "IA à utiliser (tâche IA)",
+          "int_digits": "Chiffres des m³ (noirs)",
+          "dec_digits": "Chiffres après la virgule (rouges)",
+          "interval_minutes": "Intervalle entre deux photos",
+          "max_flow": "Débit maximal plausible",
+          "confirm_delay": "Délai avant la photo de confirmation",
+          "keep_images": "Photos rejetées à conserver",
+          "extra_instructions": "Précisions pour l'IA (facultatif)"
+        },
+        "data_description": {
+          "camera_entity": "Par exemple la caméra du firmware ESPHome fourni (dossier esphome du dépôt).",
+          "image_url": "Adresse qui renvoie une photo JPEG. Module AI-on-the-edge : http://IP_DU_MODULE/capture_with_flashlight",
+          "flash_entity": "Allumée juste avant chaque photo puis éteinte. Avec le firmware ESPHome fourni : la lumière « Flash ».",
+          "ai_task_entity": "Laissez vide pour l'IA par défaut (Paramètres → Système → Général → Tâches IA). Exemple : Google Gemini, gratuit dans la limite de ses quotas.",
+          "int_digits": "Nombre de rouleaux qui comptent les mètres cubes entiers.",
+          "dec_digits": "Rouleaux ou cadrans rouges (dixièmes, centièmes, litres…). 0 si aucun.",
+          "max_flow": "Une hausse plus rapide est vérifiée par une seconde photo puis rejetée si elle se confirme. 3 m³/h convient à une maison.",
+          "confirm_delay": "Une lecture douteuse (illisible, en baisse, trop forte) est refaite après ce délai.",
+          "keep_images": "Enregistrées dans Médias → compteur_eau_ia pour comprendre les erreurs. 0 pour désactiver.",
+          "extra_instructions": "En anglais de préférence. Ex. : The index is on the upper line, ignore the lower wheels."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Impossible d'obtenir une photo à cette adresse.",
+      "not_image": "Cette adresse ne renvoie pas une image JPEG."
+    }
+  },
+  "selector": {
+    "source_type": {
+      "options": {
+        "camera": "Une caméra de Home Assistant (ex. firmware ESPHome fourni)",
+        "url": "Une adresse web qui renvoie une photo (ex. module AI-on-the-edge)"
+      }
+    }
+  },
+  "entity": {
+    "camera": {
+      "last_photo": {
+        "name": "Dernière photo (envoyée à l'IA)"
+      },
+      "preview": {
+        "name": "Aperçu"
+      }
+    },
+    "button": {
+      "read_now": {
+        "name": "Lire maintenant"
+      }
+    },
+    "sensor": {
+      "index": {
+        "name": "Index"
+      },
+      "today": {
+        "name": "Consommation aujourd'hui"
+      },
+      "average_flow": {
+        "name": "Débit moyen"
+      },
+      "status": {
+        "name": "État",
+        "state": {
+          "waiting": "En attente",
+          "reading": "Lecture en cours",
+          "checking": "Vérification (2ᵉ photo)",
+          "ok": "OK",
+          "unreadable": "Illisible",
+          "decrease": "Rejetée : index en baisse",
+          "too_high": "Rejetée : hausse trop forte",
+          "error": "Erreur"
+        }
+      },
+      "last_reading": {
+        "name": "Dernière lecture de l'IA"
+      },
+      "last_valid": {
+        "name": "Dernière lecture validée"
+      },
+      "sharpness": {
+        "name": "Netteté"
+      },
+      "brightness": {
+        "name": "Luminosité"
+      },
+      "glare": {
+        "name": "Reflets"
+      }
+    },
+    "switch": {
+      "setup_mode": {
+        "name": "Mode réglage"
+      }
+    },
+    "number": {
+      "flash_brightness": {
+        "name": "Intensité du flash"
+      },
+      "flash_delay": {
+        "name": "Délai du flash"
+      },
+      "crop_left": {
+        "name": "Cadre de lecture – gauche"
+      },
+      "crop_top": {
+        "name": "Cadre de lecture – haut"
+      },
+      "crop_width": {
+        "name": "Cadre de lecture – largeur"
+      },
+      "crop_height": {
+        "name": "Cadre de lecture – hauteur"
+      }
+    }
+  },
+  "services": {
+    "set_index": {
+      "name": "Corriger l'index",
+      "description": "Remplace l'index enregistré par la valeur lue sur le compteur.",
+      "fields": {
+        "value": {
+          "name": "Index",
+          "description": "Index réel du compteur, en m³."
+        }
+      }
+    },
+    "read": {
+      "name": "Lire maintenant (avec résultat)",
+      "description": "Prend une photo, fait lire l'index par l'IA et renvoie le résultat (index, fresh, état)."
+    },
+    "measure_start": {
+      "name": "Démarrer une mesure",
+      "description": "Lit le compteur et mémorise l'index de départ d'une mesure nommée (ex. lave_linge).",
+      "fields": {
+        "name": {
+          "name": "Nom",
+          "description": "Nom de la mesure, ex. lave_linge."
+        },
+        "read": {
+          "name": "Lire le compteur",
+          "description": "Faire une nouvelle lecture (sinon le dernier index validé est utilisé)."
+        }
+      }
+    },
+    "measure_stop": {
+      "name": "Terminer une mesure",
+      "description": "Lit le compteur et renvoie les litres consommés depuis le début de la mesure nommée.",
+      "fields": {
+        "name": {
+          "name": "Nom",
+          "description": "Nom de la mesure, ex. lave_linge."
+        },
+        "read": {
+          "name": "Lire le compteur",
+          "description": "Faire une nouvelle lecture (sinon le dernier index validé est utilisé)."
+        }
+      }
+    }
+  }
+}
