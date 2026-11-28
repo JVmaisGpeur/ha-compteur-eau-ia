@@ -130,7 +130,7 @@ N'ajoutez pas « Consommation aujourd'hui » au tableau Énergie : elle sert aux
 | **Index** (m³) | Dernier index validé. Type eau, cumulatif : pour le tableau de bord Énergie. |
 | **Consommation aujourd'hui** (L) | Depuis minuit. |
 | **Débit moyen** (L/h) | Entre les deux dernières lectures validées. 0 si l'index n'a pas bougé. |
-| **État** | En attente, Lecture en cours, Vérification (2ᵉ photo), OK, Illisible, Rejetée : index en baisse, Rejetée : hausse trop forte, Erreur. |
+| **État** | En attente, Lecture en cours, Vérification (2ᵉ photo), OK, Illisible, Rejetée : photo trop sombre, Rejetée : index en baisse, Rejetée : hausse trop forte, Erreur. |
 | **Dernière photo** (caméra) | La photo envoyée à l'IA (recadrée). |
 | **Aperçu** (caméra) | Image complète avec le cadre de lecture et les mesures. |
 | Mode réglage, intensité et délai du flash, cadre de lecture | Réglages en direct (voir plus haut). |
@@ -140,7 +140,7 @@ N'ajoutez pas « Consommation aujourd'hui » au tableau Énergie : elle sert aux
 
 ## Comment une lecture est validée
 
-1. Photo (flash allumé à l'intensité choisie), puis demande à l'IA : l'index en texte et « lisible oui / non ».
+1. Photo (flash allumé à l'intensité choisie ; avec une caméra de Home Assistant, la première image, souvent prise avant le flash, est jetée), puis demande à l'IA : l'index en texte et « lisible oui / non ». Une photo presque noire n'est pas envoyée à l'IA : elle compte comme une lecture douteuse (état « Rejetée : photo trop sombre » si la seconde photo l'est aussi).
 2. L'index est **accepté** s'il est supérieur ou égal au précédent et si la hausse correspond à un débit plausible. Une baisse de 3 unités du dernier chiffre au plus est ignorée : c'est l'incertitude d'un rouleau entre deux chiffres.
 3. Sinon, **seconde photo** après le délai de confirmation (2 min par défaut). Si elle est correcte, elle est retenue ; si l'erreur se confirme, la lecture est **rejetée** : l'index ne bouge pas, les deux photos sont enregistrées dans **Médias → compteur_eau_ia** avec la réponse de l'IA, et l'évènement `compteur_eau_ia_rejected` est émis.
 4. Sans index connu, le premier index est validé par **deux lectures concordantes**.

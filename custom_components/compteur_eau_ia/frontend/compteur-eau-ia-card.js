@@ -7,7 +7,7 @@
  *   show_photo: false   # dernière photo envoyée à l'IA
  *   show_setup: false   # mode réglage : aperçu, flash, cadre de lecture, qualité de l'image
  */
-const CE_VERSION = "1.0.0";
+const CE_VERSION = "1.1.0";
 const CE_DOMAIN = "compteur_eau_ia";
 const HELP_KEYS = ["index", "status", "photo", "setup", "frame", "quality"];
 const BLOCKS = ["show_photo", "show_setup"];
@@ -21,7 +21,7 @@ const CE_I18N = {
     noIndex: "Pas encore d'index : deux lectures concordantes le valideront, ou saisissez-le avec l'action « Corriger l'index ».",
     states: {
       waiting: "En attente", reading: "Lecture en cours", checking: "Vérification (2ᵉ photo)", ok: "OK",
-      unreadable: "Illisible", decrease: "Rejetée : index en baisse", too_high: "Rejetée : hausse trop forte", error: "Erreur",
+      unreadable: "Illisible", dark: "Rejetée : photo trop sombre", decrease: "Rejetée : index en baisse", too_high: "Rejetée : hausse trop forte", error: "Erreur",
     },
     reasons: {
       waiting: "La prochaine photo sera prise à l'heure prévue.",
@@ -29,6 +29,7 @@ const CE_I18N = {
       checking: "La lecture était douteuse : une seconde photo va la vérifier.",
       ok: "La dernière lecture a été acceptée.",
       unreadable: "L'IA n'a pas pu lire l'index. Vérifiez le cadrage et le flash avec le mode réglage.",
+      dark: "La photo était presque noire, elle n'a pas été envoyée à l'IA. Vérifiez que le flash s'allume, et augmentez son intensité ou son délai dans le mode réglage.",
       decrease: "L'index lu était plus bas que le précédent, la lecture a été rejetée. Si l'index enregistré est faux, corrigez-le avec l'action « Corriger l'index ».",
       too_high: "La hausse dépassait le débit maximal plausible, la lecture a été rejetée. Si le débit était réel, augmentez « Débit maximal plausible » dans Configurer.",
       error: "La photo ou l'IA n'a pas répondu. Vérifiez la caméra et l'IA dans Configurer.",
@@ -57,7 +58,7 @@ const CE_I18N = {
     noIndex: "No index yet: two matching readings will validate it, or enter it with the \"Correct the index\" action.",
     states: {
       waiting: "Waiting", reading: "Reading", checking: "Checking (2nd photo)", ok: "OK",
-      unreadable: "Unreadable", decrease: "Rejected: index lower", too_high: "Rejected: rise too high", error: "Error",
+      unreadable: "Unreadable", dark: "Rejected: photo too dark", decrease: "Rejected: index lower", too_high: "Rejected: rise too high", error: "Error",
     },
     reasons: {
       waiting: "The next photo will be taken at the scheduled time.",
@@ -65,6 +66,7 @@ const CE_I18N = {
       checking: "The reading was doubtful: a second photo will check it.",
       ok: "The last reading was accepted.",
       unreadable: "The AI could not read the index. Check the framing and the flash with the setup mode.",
+      dark: "The photo was almost black, so it was not sent to the AI. Check that the flash turns on, and raise its brightness or delay in the setup mode.",
       decrease: "The index read was lower than the previous one, so the reading was rejected. If the stored index is wrong, correct it with the \"Correct the index\" action.",
       too_high: "The rise exceeded the maximum plausible flow, so the reading was rejected. If the flow was real, raise \"Maximum plausible flow\" in Configure.",
       error: "The photo or the AI did not answer. Check the camera and the AI in Configure.",
@@ -232,7 +234,7 @@ class CompteurEauIACard extends HTMLElement {
     const reason = t.reasons[state] || "";
     const err = state === "error" && s?.attributes?.last_error ? ` (${s.attributes.last_error})` : "";
     const rej = s?.attributes?.rejected_count || 0;
-    const bad = ["unreadable", "decrease", "too_high", "error"].includes(state);
+    const bad = ["unreadable", "dark", "decrease", "too_high", "error"].includes(state);
     return `<div class="block">
       <div class="bt">${ceEsc(t.status)}${ib("status")}</div>
       ${hp("status")}

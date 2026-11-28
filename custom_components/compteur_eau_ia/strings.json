@@ -188,6 +188,7 @@
           "checking": "Checking (2nd photo)",
           "ok": "OK",
           "unreadable": "Unreadable",
+          "dark": "Rejected: photo too dark",
           "decrease": "Rejected: index lower",
           "too_high": "Rejected: rise too high",
           "error": "Error"

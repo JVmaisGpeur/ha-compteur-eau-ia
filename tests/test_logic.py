@@ -55,3 +55,16 @@ def test_instructions():
     assert '"00123.456"' in txt and "upper line only" in txt
     assert '"12"' not in logic.build_instructions(2, 0)
     assert '"23"' in logic.build_instructions(2, 0)
+
+
+def test_photo_trop_sombre():
+    assert logic.too_dark(1.2, 5.0)
+    assert not logic.too_dark(47.0, 5.0)
+    assert not logic.too_dark(None, 5.0)  # mesure indisponible : on ne bloque pas
+
+
+def test_rouleau_entre_deux_chiffres_reste_lisible():
+    txt = logic.build_instructions(4, 4)
+    assert "not a reason to set readable to false" in txt
+    assert "Set readable to false only if" in txt
+    assert '"0123.4567"' in txt

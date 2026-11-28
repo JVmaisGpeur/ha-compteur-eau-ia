@@ -119,7 +119,7 @@ Do not add "Consumption today" to the Energy dashboard: it is meant for regular 
 | **Index** (m³) | Last validated index. Water, cumulative: for the Energy dashboard. |
 | **Consumption today** (L) | Since midnight. |
 | **Average flow** (L/h) | Between the last two validated readings. 0 when the index did not move. |
-| **Status** | Waiting, Reading, Checking (2nd photo), OK, Unreadable, Rejected: index lower, Rejected: rise too high, Error. |
+| **Status** | Waiting, Reading, Checking (2nd photo), OK, Unreadable, Rejected: photo too dark, Rejected: index lower, Rejected: rise too high, Error. |
 | **Last photo** (camera) | The photo sent to the AI (cropped). |
 | **Preview** (camera) | Full image with the reading frame and measurements. |
 | Setup mode, flash brightness and delay, reading frame | Live settings (see above). |
@@ -129,7 +129,7 @@ Do not add "Consumption today" to the Energy dashboard: it is meant for regular 
 
 ## How a reading is validated
 
-1. Photo (flash at the chosen brightness), then the AI is asked for the index as text and "readable yes / no".
+1. Photo (flash at the chosen brightness; with a Home Assistant camera the first image, often taken before the flash, is discarded), then the AI is asked for the index as text and "readable yes / no". An almost black photo is not sent to the AI: it counts as a doubtful reading ("Rejected: photo too dark" status if the second photo is dark too).
 2. The index is **accepted** if it is greater than or equal to the previous one and the rise matches a plausible flow. A drop of at most 3 units of the last digit is ignored (a wheel between two digits).
 3. Otherwise, a **second photo** after the confirmation delay (2 min by default). If it is fine it is kept; if the error is confirmed the reading is **rejected**: the index does not change, both photos are saved under **Media → compteur_eau_ia** with the AI answer, and the `compteur_eau_ia_rejected` event is fired.
 4. With no known index, the first index requires **two matching readings**.

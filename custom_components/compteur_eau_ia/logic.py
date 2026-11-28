@@ -43,6 +43,11 @@ def parse_index(raw: object, int_digits: int, dec_digits: int) -> float | None:
     return round(value, dec_digits)
 
 
+def too_dark(brightness: float | None, limit: float) -> bool:
+    """Photo trop sombre pour être lue (None : mesure indisponible, on ne bloque pas)."""
+    return brightness is not None and brightness < limit
+
+
 def tolerance(dec_digits: int) -> float:
     """Écart toléré dû à un dernier rouleau entre deux chiffres (3 unités du dernier chiffre)."""
     return 3 * 10 ** (-dec_digits) if dec_digits > 0 else 0.0
@@ -107,12 +112,14 @@ def build_instructions(int_digits: int, dec_digits: int, extra: str = "") -> str
         "Rules:\n"
         "- Read only the counter index, left to right. Ignore the serial number, the year, "
         "the flow class and any other printed number.\n"
-        "- When a wheel is between two digits, use the lower one (between 9 and 0, use 9).\n"
+        "- When a wheel is between two digits, use the lower one (between 9 and 0, use 9). "
+        "A wheel between two digits is normal, especially the rightmost one, which turns all "
+        "the time: it is not a reason to set readable to false.\n"
         "- For a dial with a needle, use the last number the needle has passed.\n"
         f"- Return the full index as text with a dot before the decimals and keep leading "
         f'zeros, for example "{example}".\n'
-        "- If any digit cannot be read with confidence (blur, glare, hidden), set readable "
-        "to false and give your best guess in index."
+        "- Set readable to false only if a digit is hidden, cut, blurred beyond recognition "
+        "or covered by glare, and still give your best guess in index."
     )
     extra = (extra or "").strip()
     if extra:

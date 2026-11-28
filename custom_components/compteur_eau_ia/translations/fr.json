@@ -188,6 +188,7 @@
           "checking": "Vérification (2ᵉ photo)",
           "ok": "OK",
           "unreadable": "Illisible",
+          "dark": "Rejetée : photo trop sombre",
           "decrease": "Rejetée : index en baisse",
           "too_high": "Rejetée : hausse trop forte",
           "error": "Erreur"

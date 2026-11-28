@@ -48,6 +48,7 @@ STATUS_READING = "reading"
 STATUS_CHECKING = "checking"
 STATUS_OK = "ok"
 STATUS_UNREADABLE = "unreadable"
+STATUS_DARK = "dark"
 STATUS_DECREASE = "decrease"
 STATUS_TOO_HIGH = "too_high"
 STATUS_ERROR = "error"
@@ -57,6 +58,7 @@ STATUS_OPTIONS = [
     STATUS_CHECKING,
     STATUS_OK,
     STATUS_UNREADABLE,
+    STATUS_DARK,
     STATUS_DECREASE,
     STATUS_TOO_HIGH,
     STATUS_ERROR,
@@ -83,6 +85,10 @@ SETTING_DEFAULTS = {
     SET_CROP_WIDTH: 100.0,
     SET_CROP_HEIGHT: 100.0,
 }
+
+# Photo trop sombre : luminosité moyenne de la zone de lecture (%) en dessous de laquelle
+# la photo n'est pas envoyée à l'IA (flash pas allumé à temps, image d'avant le flash…).
+DARK_BRIGHTNESS = 5.0
 
 SETUP_TIMEOUT = 600  # s : le mode réglage s'arrête seul au bout de 10 min
 SETUP_PAUSE = 1.0  # s entre deux images de l'aperçu

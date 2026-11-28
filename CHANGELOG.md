@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.0
+- **Plus de photo noire** : avec une caméra de Home Assistant, la première image (souvent gardée en mémoire par la caméra et prise avant le flash) est jetée, puis une nouvelle photo est prise avec le flash allumé. / The first camera image, often taken before the flash, is discarded.
+- **Photo trop sombre** : une photo presque noire n'est plus envoyée à l'IA (aucune requête dépensée) ; nouvel état « Rejetée : photo trop sombre », avec sa raison dans la carte. / An almost black photo is no longer sent to the AI; new "Rejected: photo too dark" status.
+- **Consigne de l'IA** : un rouleau entre deux chiffres, surtout le dernier qui tourne sans arrêt, n'est plus une raison de déclarer la lecture douteuse. / The AI no longer flags a reading as doubtful because a wheel is between two digits.
+
 ## 1.0.0 – première version / first release
 - Lecture de l'index par une tâche IA de Home Assistant (`ai_task.generate_data`) à partir d'une photo, toutes les 15 min par défaut. / Index read by a Home Assistant AI task from a photo, every 15 min by default.
 - Source : caméra de Home Assistant (firmware ESPHome « caméra simple » fourni pour ESP32-CAM, flash réglable) ou adresse web JPEG (module AI-on-the-edge). / Source: Home Assistant camera (bundled ESPHome firmware) or JPEG web address.

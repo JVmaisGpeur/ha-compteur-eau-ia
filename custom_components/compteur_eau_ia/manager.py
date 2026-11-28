@@ -41,6 +41,7 @@ from .const import (
     CONF_KEEP_IMAGES,
     CONF_MAX_FLOW,
     CONF_SOURCE_TYPE,
+    DARK_BRIGHTNESS,
     DECREASE_STREAK_NOTIFY,
     DEFAULTS,
     DOMAIN,
@@ -58,6 +59,7 @@ from .const import (
     EVENT_REJECTED,
     SOURCE_URL,
     STATUS_CHECKING,
+    STATUS_DARK,
     STATUS_DECREASE,
     STATUS_ERROR,
     STATUS_OK,
@@ -74,6 +76,7 @@ from .logic import (
     check,
     parse_index,
     readings_agree,
+    too_dark,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -81,6 +84,7 @@ _LOGGER = logging.getLogger(__name__)
 STORAGE_VERSION = 1
 FIRST_READ_DELAY = 60  # s après le démarrage
 HTTP_TIMEOUT = 40  # s : un ESP32-CAM peut être lent
+DISCARD_PAUSE = 0.3  # s entre l'image jetée et la vraie photo
 
 _VERDICT_STATUS = {
     Verdict.UNREADABLE: STATUS_UNREADABLE,
@@ -93,12 +97,21 @@ _VERDICT_STATUS = {
 class Reading:
     """Une tentative de lecture."""
 
-    def __init__(self, image: bytes | None, raw: str | None, readable: bool, value: float | None, when: datetime) -> None:
+    def __init__(
+        self,
+        image: bytes | None,
+        raw: str | None,
+        readable: bool,
+        value: float | None,
+        when: datetime,
+        dark: bool = False,
+    ) -> None:
         self.image = image
         self.raw = raw
         self.readable = readable
         self.value = value
         self.when = when
+        self.dark = dark  # photo trop sombre : pas envoyée à l'IA
 
 
 class WaterMeterManager:
@@ -447,6 +460,8 @@ class WaterMeterManager:
 
     async def _reject(self, verdict: Verdict, readings: list[Reading]) -> None:
         self.status = _VERDICT_STATUS.get(verdict, STATUS_UNREADABLE)
+        if readings and readings[-1].dark:
+            self.status = STATUS_DARK
         self.rejected_count += 1
         await self._save_rejected(readings, verdict)
         self.hass.bus.async_fire(
@@ -480,6 +495,11 @@ class WaterMeterManager:
         image = await self._process(full, when)
         self.image, self.image_time = image, when
         self._notify()  # les caméras se mettent à jour
+        if too_dark(self.brightness, DARK_BRIGHTNESS):
+            # Inutile de dépenser une requête d'IA sur une photo noire.
+            _LOGGER.debug("Photo trop sombre (%s %%) : pas envoyée à l'IA", self.brightness)
+            self.last_raw, self.last_value, self.last_attempt = None, None, when
+            return Reading(image, None, False, None, when, dark=True)
         raw, readable = await self._ask_ai()
         value = parse_index(raw, self.int_digits, self.dec_digits)
         self.last_raw = raw
@@ -559,6 +579,11 @@ class WaterMeterManager:
         try:
             if cfg[CONF_SOURCE_TYPE] == SOURCE_URL:
                 return await self._fetch_url(cfg[CONF_IMAGE_URL])
+            if not self.setup_active:
+                # Beaucoup de caméras (ESP32-CAM) renvoient d'abord l'image gardée en mémoire,
+                # prise avant le flash : on la jette et on en demande une nouvelle.
+                await camera.async_get_image(self.hass, cfg[CONF_CAMERA_ENTITY], timeout=HTTP_TIMEOUT)
+                await asyncio.sleep(DISCARD_PAUSE)
             img = await camera.async_get_image(self.hass, cfg[CONF_CAMERA_ENTITY], timeout=HTTP_TIMEOUT)
             return img.content
         finally:
@@ -603,7 +628,7 @@ class WaterMeterManager:
                     "selector": {"text": {}},
                 },
                 "readable": {
-                    "description": "true only if every digit was read with confidence",
+                    "description": "false only if a digit is hidden, cut, blurred or covered by glare; a wheel between two digits is still readable",
                     "required": True,
                     "selector": {"boolean": {}},
                 },

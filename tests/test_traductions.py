@@ -61,3 +61,17 @@ def test_actions_traduites():
     names = set(re.findall(r"^(\w+):", svc, re.M))
     for lang in ("fr", "en"):
         assert names and names <= set(_load(f"translations/{lang}.json")["services"])
+
+
+def test_etats_traduits_et_dans_la_carte():
+    const = (BASE / "const.py").read_text(encoding="utf-8")
+    names = dict(re.findall(r'^(STATUS_\w+) = "(\w+)"', const, re.M))
+    options = re.search(r"STATUS_OPTIONS = \[(.*?)\]", const, re.S).group(1)
+    states = {names[n] for n in re.findall(r"STATUS_\w+", options)}
+    assert "dark" in states
+    card = (BASE / "frontend" / "compteur-eau-ia-card.js").read_text(encoding="utf-8")
+    for lang in ("fr", "en"):
+        tr = _load(f"translations/{lang}.json")["entity"]["sensor"]["status"]["state"]
+        assert states == set(tr), states ^ set(tr)
+    for s in states:
+        assert card.count(f" {s}: ") >= 4, s  # libellé et raison, en français et en anglais
