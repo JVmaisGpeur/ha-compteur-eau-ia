@@ -35,6 +35,26 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install pytest-homeassistant-custom-component home-assistant-frontend
+      - name: Bibliothèques des composants dont dépend l'intégration (caméra, tâche IA…)
+        run: |
+          python - <<'PY' > reqs.txt
+          import json, pathlib, homeassistant.components as c
+          base = pathlib.Path(c.__path__[0])
+          seen, reqs = set(), set()
+          deps = json.loads(pathlib.Path("custom_components/compteur_eau_ia/manifest.json").read_text())["dependencies"]
+          todo = list(deps)
+          while todo:
+              d = todo.pop()
+              if d in seen or not (base / d / "manifest.json").exists():
+                  continue
+              seen.add(d)
+              m = json.loads((base / d / "manifest.json").read_text())
+              reqs.update(m.get("requirements", []))
+              todo += m.get("dependencies", [])
+          print(chr(10).join(sorted(r for r in reqs if not r.startswith("home-assistant-frontend"))))
+          PY
+          cat reqs.txt
+          pip install -r reqs.txt
       - run: pytest -q -o asyncio_mode=auto tests/test_home_assistant.py
         env:
           PYTHONPATH: ${{ github.workspace }}
