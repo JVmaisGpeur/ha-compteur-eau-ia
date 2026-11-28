@@ -68,9 +68,11 @@ INT_KEYS = (CONF_FLASH_BRIGHTNESS, CONF_INT_DIGITS, CONF_DEC_DIGITS, CONF_INTERV
 
 
 def _num(min_: float, max_: float, step: float, unit: str | None = None) -> NumberSelector:
-    return NumberSelector(
-        NumberSelectorConfig(min=min_, max=max_, step=step, mode=NumberSelectorMode.BOX, unit_of_measurement=unit)
-    )
+    # Pas d'unité vide : l'interface refuse unit_of_measurement=None (formulaire impossible à afficher).
+    config = NumberSelectorConfig(min=min_, max=max_, step=step, mode=NumberSelectorMode.BOX)
+    if unit:
+        config["unit_of_measurement"] = unit
+    return NumberSelector(config)
 
 
 def _opt(key: str, values: dict[str, Any]) -> vol.Optional:
