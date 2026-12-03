@@ -17,16 +17,18 @@ class WaterMeterEntity(Entity):
         entry = manager.entry
         self._attr_unique_id = f"{entry.entry_id}_{key}"
         self._attr_translation_key = key
-        info = DeviceInfo(
-            identifiers={(DOMAIN, entry.entry_id)},
-            name=entry.title,
-            manufacturer=MANUFACTURER,
-            model="Compteur d'eau lu par IA",
-        )
+        # Champs rassemblés avant de créer DeviceInfo : depuis Home Assistant
+        # 2026.12, DeviceInfo n'est plus modifiable comme un dictionnaire.
+        fields: dict = {
+            "identifiers": {(DOMAIN, entry.entry_id)},
+            "name": entry.title,
+            "manufacturer": MANUFACTURER,
+            "model": "Compteur d'eau lu par IA",
+        }
         cfg = manager.cfg
         if cfg.get(CONF_SOURCE_TYPE) == SOURCE_URL and cfg.get(CONF_IMAGE_URL, "").startswith("http"):
-            info["configuration_url"] = "/".join(cfg[CONF_IMAGE_URL].split("/", 3)[:3])
-        self._attr_device_info = info
+            fields["configuration_url"] = "/".join(cfg[CONF_IMAGE_URL].split("/", 3)[:3])
+        self._attr_device_info = DeviceInfo(**fields)
 
     async def async_added_to_hass(self) -> None:
         await super().async_added_to_hass()

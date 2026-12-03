@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1
+- **Compatibilité Home Assistant 2026.12** : la fiche de l'appareil est créée d'un seul tenant. Avec une adresse web JPEG comme source, Home Assistant 2026.12 aurait affiché un avertissement, et l'intégration aurait cessé de fonctionner en 2027.12. Aucun changement de comportement. / Home Assistant 2026.12 compatibility (device info built at once); no behaviour change.
+- Un test vérifie qu'aucun usage obsolète ne revient. / A test guards against deprecated uses.
+
 ## 1.1.0
 - **Plus de photo noire** : avec une caméra de Home Assistant, la première image (souvent gardée en mémoire par la caméra et prise avant le flash) est jetée, puis une nouvelle photo est prise avec le flash allumé. / The first camera image, often taken before the flash, is discarded.
 - **Photo trop sombre** : une photo presque noire n'est plus envoyée à l'IA (aucune requête dépensée) ; nouvel état « Rejetée : photo trop sombre », avec sa raison dans la carte. / An almost black photo is no longer sent to the AI; new "Rejected: photo too dark" status.
