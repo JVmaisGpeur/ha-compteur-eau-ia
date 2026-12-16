@@ -141,10 +141,11 @@ N'ajoutez pas « Consommation aujourd'hui » au tableau Énergie : elle sert aux
 ## Comment une lecture est validée
 
 1. Photo (flash allumé à l'intensité choisie ; avec une caméra de Home Assistant, la première image, souvent prise avant le flash, est jetée), puis demande à l'IA : l'index en texte et « lisible oui / non ». Une photo presque noire n'est pas envoyée à l'IA : elle compte comme une lecture douteuse (état « Rejetée : photo trop sombre » si la seconde photo l'est aussi).
-2. L'index est **accepté** s'il est supérieur ou égal au précédent et si la hausse correspond à un débit plausible. Une baisse de 3 unités du dernier chiffre au plus est ignorée : c'est l'incertitude d'un rouleau entre deux chiffres.
-3. Sinon, **seconde photo** après le délai de confirmation (2 min par défaut). Si elle est correcte, elle est retenue ; si l'erreur se confirme, la lecture est **rejetée** : l'index ne bouge pas, les deux photos sont enregistrées dans **Médias → compteur_eau_ia** avec la réponse de l'IA, et l'évènement `compteur_eau_ia_rejected` est émis.
-4. Sans index connu, le premier index est validé par **deux lectures concordantes**.
-5. Si l'IA lit le même index plus bas trois fois de suite, une notification propose de **corriger l'index** : l'index enregistré était peut-être faux.
+2. Les m³ ne changent que tous les 1 000 litres : si l'IA lit des m³ plus bas que le dernier index validé (« 0122 » au lieu de « 0123 ») avec les mêmes décimales, la lecture **confirme l'index** au lieu d'être rejetée. Le **passage au m³ suivant** est reconnu même si l'IA lit encore les anciens m³ (0123,004 après 0123,998) : hausse de 100 L au plus, retenue après une seconde photo concordante. La consigne de l'IA rappelle aussi les m³ du dernier index validé. Pour lire des chiffres, préférez un modèle « Flash » (pas « Lite ») avec une température de 0 dans la tâche IA.
+3. L'index est **accepté** s'il est supérieur ou égal au précédent et si la hausse correspond à un débit plausible. Une baisse de 3 unités du dernier chiffre au plus (et d'au moins 1 litre) est ignorée : c'est l'incertitude d'un rouleau entre deux chiffres.
+4. Sinon, **seconde photo** après le délai de confirmation (2 min par défaut). Si elle est correcte, elle est retenue ; si l'erreur se confirme, la lecture est **rejetée** : l'index ne bouge pas, les deux photos sont enregistrées dans **Médias → compteur_eau_ia** avec la réponse de l'IA, et l'évènement `compteur_eau_ia_rejected` est émis.
+5. Sans index connu, le premier index est validé par **deux lectures concordantes**.
+6. Si l'IA lit le même index plus bas trois fois de suite, une notification propose de **corriger l'index** : l'index enregistré était peut-être faux.
 
 ## Corriger l'index
 

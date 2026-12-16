@@ -68,3 +68,71 @@ def test_rouleau_entre_deux_chiffres_reste_lisible():
     assert "not a reason to set readable to false" in txt
     assert "Set readable to false only if" in txt
     assert '"0123.4567"' in txt
+
+
+def test_m3_mal_lus_recomposes():
+    """v1.2.0 : erreurs sur les m³ corrigées grâce aux décimales et au dernier index (exemples inventés)."""
+    r = lambda v, prev, h=0.25: logic.rebuild_whole(v, prev, h, 3.0, 4)  # noqa: E731
+    assert r(122.3500, 123.3500) == 123.35  # « 0122 » au lieu de « 0123 », index inchangé
+    assert r(113.3505, 123.3500) == 123.3505  # « 0113 », dernier rouleau entre deux chiffres
+    # Hausse avec des m³ lus trop bas : pas corrigée (décimales peut-être fausses aussi).
+    assert r(122.3520, 123.3500) == 122.352
+    assert r(122.3604, 123.3041) == 122.3604
+    assert r(123.3520, 123.3500) == 123.352  # bonne lecture : inchangée
+    assert r(123.3500, 123.3500) == 123.35  # index stable
+
+
+def test_passage_au_m3_suivant():
+    r = lambda v, prev, h=0.25: logic.rebuild_whole(v, prev, h, 3.0, 4)  # noqa: E731
+    assert r(123.0040, 123.9980) == 124.004  # l'IA lit encore 0123
+    assert r(124.0040, 123.9980) == 124.004  # bonne lecture
+    assert r(112.0040, 123.9980) == 112.004  # m³ mal lus en plus : pas corrigé
+    assert r(129.0080, 129.9900) == 130.008  # deux chiffres changent
+    assert r(799.0030, 799.9950) == 800.003
+    for prev in (124.9980, 125.9980, 126.9980):  # vaut pour tous les m³ suivants
+        assert r(prev - 0.9940, prev) == round(prev + 0.006, 4)
+        assert r(prev - 1, prev) == round(prev, 4)  # index inchangé, m³ mal lus
+
+
+def test_vraies_baisses_et_hausses_inchangees():
+    r = lambda v, prev, h=0.25: logic.rebuild_whole(v, prev, h, 3.0, 4)  # noqa: E731
+    # Décimales plus basses sans passage plausible par zéro : vraie baisse, laissée aux contrôles.
+    assert r(123.3520, 123.3553) == 123.352
+    assert r(122.3520, 123.3553) == 122.352
+    # m³ lus trop haut : jamais corrigés (le contrôle de débit décide).
+    assert r(124.3520, 123.3500) == 124.352
+    # Décimales à peine plus basses (1,1 L) : jamais prises pour un passage au m³ suivant.
+    assert r(122.2556, 123.2567, h=3) == 122.2556
+    assert r(123.2556, 123.2567, h=3) == 123.2556
+    # Passage plausible au m³ suivant, jusqu'à 100 L de hausse.
+    assert r(123.0500, 123.9500, h=1) == 124.05
+    assert r(123.0600, 123.9500, h=1) == 123.06  # 110 L : laissé aux contrôles
+    # Nuit sans lecture validée : index inchangé reconnu.
+    assert r(113.3500, 123.3500, h=6) == 123.35
+    # Longue coupure : plus d'un m³ a pu passer, la lecture de l'IA est gardée telle quelle.
+    assert r(122.3520, 123.3500, h=24) == 122.352
+    assert r(125.3520, 123.3500, h=24) == 125.352
+    # Pas d'index connu, pas de décimales, lecture vide : rien à recomposer.
+    assert logic.rebuild_whole(122.652, None, None, 3.0, 4) == 122.652
+    assert logic.rebuild_whole(122.0, 123.0, 0.25, 3.0, 0) == 122.0
+    assert logic.rebuild_whole(None, 123.0, 0.25, 3.0, 4) is None
+    # Contrôle final : une lecture recomposée passe les contrôles habituels.
+    assert logic.check(r(122.3500, 123.3500), 123.35, 0.25, 3.0, 4) is V.STABLE
+    assert logic.check(r(123.0040, 123.9980), 123.998, 0.25, 3.0, 4) is V.OK
+
+
+def test_tolerance_du_dernier_rouleau():
+    assert logic.tolerance(3) == 0.003  # 3 L, inchangé
+    assert logic.tolerance(4) == 0.001  # 1 L au lieu de 0,3 L
+    c = lambda v: logic.check(v, 123.1116, 0.25, 3.0, 4)  # noqa: E731
+    assert c(123.1112) is V.STABLE  # dernier rouleau entre deux chiffres
+    assert c(123.1100) is V.DECREASE  # 1,6 L plus bas : vraie baisse
+    assert logic.rebuild_whole(122.1112, 123.1116, 0.25, 3.0, 4) == 123.1112
+
+
+def test_consigne_rappelle_les_m3():
+    txt = logic.build_instructions(4, 4, "", 123.3553)
+    assert "whole cubic metres were 0123" in txt and "never copy" in txt
+    assert "3553" not in txt  # les décimales ne sont jamais données
+    assert "whole cubic metres were" not in logic.build_instructions(4, 4)
+    assert "whole cubic metres were" not in logic.build_instructions(4, 0, "", 123.0)

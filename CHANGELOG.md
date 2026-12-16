@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0
+- **Chiffres des m³ mal lus** : les m³ ne changent que tous les 1 000 litres. Quand l'IA lit des m³ trop bas (« 0122 » ou « 0113 » au lieu de « 0123 ») mais les mêmes décimales, la lecture confirme l'index au lieu d'être rejetée comme une baisse. Le passage au m³ suivant (0123,998 → 0124,004) est reconnu même si l'IA lit encore 0123 : hausse de 100 L au plus, retenue seulement après une seconde photo concordante. Une hausse lue avec des m³ trop bas reste rejetée : l'IA qui se trompe sur les m³ se trompe souvent aussi sur les décimales. Une vraie baisse et une hausse trop forte restent rejetées comme avant. / Misread whole cubic metres are rebuilt from the decimals and the last validated index, including the rollover to the next m³.
+- **Dernier rouleau** : avec 4 décimales, une baisse de moins d'1 litre est ignorée (avant : 0,3 L), car le dernier rouleau compte des dixièmes de litre et tourne sans arrêt. / With 4 decimals, a drop below 1 L is ignored.
+- **Consigne de l'IA** : elle rappelle les m³ du dernier index validé (identiques, ou un de plus après le passage par zéro des décimales) ; les décimales sont toujours lues librement. / The AI is told the whole m³ of the last validated index.
+- Conseil : pour lire des chiffres, réglez la tâche IA sur un modèle « Flash » (pas « Lite ») avec une température de 0. / Tip: use a Flash model with temperature 0 for the AI task.
+
 ## 1.1.1
 - **Compatibilité Home Assistant 2026.12** : la fiche de l'appareil est créée d'un seul tenant. Avec une adresse web JPEG comme source, Home Assistant 2026.12 aurait affiché un avertissement, et l'intégration aurait cessé de fonctionner en 2027.12. Aucun changement de comportement. / Home Assistant 2026.12 compatibility (device info built at once); no behaviour change.
 - Un test vérifie qu'aucun usage obsolète ne revient. / A test guards against deprecated uses.

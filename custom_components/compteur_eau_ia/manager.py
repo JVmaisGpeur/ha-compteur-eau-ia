@@ -73,6 +73,7 @@ from .logic import (
     Verdict,
     average_flow_l_h,
     build_instructions,
+    rebuild_whole,
     check,
     parse_index,
     readings_agree,
@@ -105,7 +106,9 @@ class Reading:
         value: float | None,
         when: datetime,
         dark: bool = False,
+        rebuilt: bool = False,
     ) -> None:
+        self.rebuilt = rebuilt  # m³ recomposés d'après les décimales (v1.2.0)
         self.image = image
         self.raw = raw
         self.readable = readable
@@ -401,7 +404,9 @@ class WaterMeterManager:
 
         first = await self._read_once()
         verdict = self._check(first)
-        if verdict in (Verdict.OK, Verdict.STABLE):
+        # Une hausse recomposée (m³ mal lus) n'est retenue qu'après une seconde photo concordante :
+        # quand l'IA se trompe sur les m³, elle peut aussi se tromper sur les décimales.
+        if verdict == Verdict.STABLE or (verdict == Verdict.OK and not first.rebuilt):
             await self._conclude(verdict, first)
             return
 
@@ -420,7 +425,13 @@ class WaterMeterManager:
             await self._reject(Verdict.UNREADABLE, [first, second])
             return
 
-        if verdict2 in (Verdict.OK, Verdict.STABLE):
+        if verdict2 == Verdict.STABLE or (
+            verdict2 == Verdict.OK
+            and (
+                not second.rebuilt
+                or (first.rebuilt and verdict == Verdict.OK and readings_agree(first.value, second.value, self.dec_digits))
+            )
+        ):
             await self._conclude(verdict2, second)
             return
 
@@ -502,11 +513,18 @@ class WaterMeterManager:
             return Reading(image, None, False, None, when, dark=True)
         raw, readable = await self._ask_ai()
         value = parse_index(raw, self.int_digits, self.dec_digits)
+        rebuilt = rebuild_whole(
+            value, self.index, self._hours_since_index(when), float(self.cfg[CONF_MAX_FLOW]), self.dec_digits
+        )
+        fixed = rebuilt != value
+        if fixed:
+            _LOGGER.debug("m³ mal lus par l'IA : %s corrigé en %s d'après les décimales", value, rebuilt)
+            value = rebuilt
         self.last_raw = raw
         self.last_value = value
         self.last_attempt = when
         _LOGGER.debug("Lecture IA : %r (lisible=%s) -> %s", raw, readable, value)
-        return Reading(image, raw, readable and value is not None, value, when)
+        return Reading(image, raw, readable and value is not None, value, when, rebuilt=fixed)
 
     async def _process(self, full: bytes, when: datetime, label: str | None = None) -> bytes:
         """Recadre l'image, calcule les mesures et prépare l'aperçu ; renvoie l'image pour l'IA."""
@@ -620,7 +638,9 @@ class WaterMeterManager:
         cfg = self.cfg
         payload: dict[str, Any] = {
             "task_name": f"{self.entry.title} - lecture de l'index",
-            "instructions": build_instructions(self.int_digits, self.dec_digits, cfg.get(CONF_EXTRA_INSTRUCTIONS, "")),
+            "instructions": build_instructions(
+                self.int_digits, self.dec_digits, cfg.get(CONF_EXTRA_INSTRUCTIONS, ""), self.index
+            ),
             "structure": {
                 "index": {
                     "description": "Water meter index, digits with a dot before the decimals",
