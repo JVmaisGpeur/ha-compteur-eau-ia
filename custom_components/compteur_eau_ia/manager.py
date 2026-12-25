@@ -6,12 +6,14 @@ from collections.abc import Callable
 from datetime import datetime, timedelta
 import logging
 import os
+import re
 from typing import Any
 
 import aiohttp
 
 from homeassistant.components import camera
 from homeassistant.components.persistent_notification import async_create as notify_create
+from homeassistant.components.persistent_notification import async_dismiss as notify_dismiss
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
@@ -117,6 +119,23 @@ class Reading:
         self.dark = dark  # photo trop sombre : pas envoyée à l'IA
 
 
+# Noms donnés par l'intégration aux photos rejetées : rien d'autre n'est effacé à la suppression
+_REJECTED_FILE = re.compile(rf"\d{{8}}_\d{{6}}_({'|'.join(v.value for v in Verdict)})_\d+\.(jpg|txt)")
+
+
+def _remove_rejected(folder: str) -> None:
+    """Efface les photos rejetées d'un compteur, puis les dossiers restés vides."""
+    if not os.path.isdir(folder):
+        return
+    for name in os.listdir(folder):
+        if _REJECTED_FILE.fullmatch(name):
+            os.remove(os.path.join(folder, name))
+    for path in (folder, os.path.dirname(folder)):
+        if os.listdir(path):
+            break
+        os.rmdir(path)
+
+
 class WaterMeterManager:
     """Pilote les lectures d'un compteur."""
 
@@ -125,6 +144,7 @@ class WaterMeterManager:
         self.entry = entry
         self._store: Store = Store(hass, STORAGE_VERSION, f"{DOMAIN}.{entry.entry_id}")
         self._lock = asyncio.Lock()
+        self._stopped = False  # arrêtée : une lecture encore en cours n'écrit plus rien (v1.2.0)
         self._listeners: list[Callable[[], None]] = []
         self._unsubs: list[CALLBACK_TYPE] = []
 
@@ -218,6 +238,7 @@ class WaterMeterManager:
 
     @callback
     def stop(self) -> None:
+        self._stopped = True
         while self._unsubs:
             self._unsubs.pop()()
         if self._setup_task:
@@ -227,8 +248,22 @@ class WaterMeterManager:
             self.hass.async_create_task(self._flash(self.cfg[CONF_FLASH_ENTITY], False))
         self.setup_active = False
 
-    async def async_remove_store(self) -> None:
+    async def async_clean_up(self) -> None:
+        """Compteur supprimé : données, notification et photos rejetées partent aussi (v1.2.0)."""
         await self._store.async_remove()
+        notify_dismiss(self.hass, self._decrease_notification)
+        folder = self._rejected_dir()
+        others = self.hass.config_entries.async_entries(DOMAIN)
+        if any(WaterMeterManager(self.hass, e)._rejected_dir() == folder for e in others if e is not self.entry):
+            return  # un autre compteur du même nom range ses photos au même endroit
+        try:
+            await self.hass.async_add_executor_job(_remove_rejected, folder)
+        except OSError as err:
+            _LOGGER.warning("Photos rejetées non effacées : %s", err)
+
+    @property
+    def _decrease_notification(self) -> str:
+        return f"{DOMAIN}_{self.entry.entry_id}_decrease"
 
     @callback
     def add_listener(self, cb: Callable[[], None]) -> CALLBACK_TYPE:
@@ -247,6 +282,8 @@ class WaterMeterManager:
             cb()
 
     async def _save(self) -> None:
+        if self._stopped:
+            return
         await self._store.async_save(
             {
                 "index": self.index,
@@ -484,7 +521,7 @@ class WaterMeterManager:
                 "readings": [r.raw for r in readings],
             },
         )
-        if self.decrease_streak == DECREASE_STREAK_NOTIFY:
+        if self.decrease_streak == DECREASE_STREAK_NOTIFY and not self._stopped:
             notify_create(
                 self.hass,
                 (
@@ -497,7 +534,7 @@ class WaterMeterManager:
                     f"`{DOMAIN}.set_index` action.*"
                 ),
                 title="Compteur d'eau IA",
-                notification_id=f"{DOMAIN}_{self.entry.entry_id}_decrease",
+                notification_id=self._decrease_notification,
             )
 
     async def _read_once(self) -> Reading:
@@ -684,7 +721,7 @@ class WaterMeterManager:
 
     async def _save_rejected(self, readings: list[Reading], verdict: Verdict) -> None:
         keep = int(self.cfg[CONF_KEEP_IMAGES])
-        if keep <= 0:
+        if keep <= 0 or self._stopped:
             return
         folder = self._rejected_dir()
         index, items = self.index, [(r.when, r.image, r.raw) for r in readings]

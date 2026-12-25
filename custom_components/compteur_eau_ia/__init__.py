@@ -51,4 +51,4 @@ async def async_unload_entry(hass: HomeAssistant, entry: WaterMeterConfigEntry) 
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: WaterMeterConfigEntry) -> None:
-    await WaterMeterManager(hass, entry).async_remove_store()
+    await WaterMeterManager(hass, entry).async_clean_up()

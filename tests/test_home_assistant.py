@@ -105,3 +105,53 @@ async def test_options(hass: HomeAssistant, caplog) -> None:
     assert await hass.config_entries.async_unload(entry.entry_id)
     await hass.async_block_till_done()
     _no_error(caplog)
+
+
+async def test_suppression_sans_reste(hass: HomeAssistant, hass_storage, tmp_path, caplog) -> None:
+    """v1.2.0 : données, photos rejetées et notification partent avec le compteur, rien d'autre."""
+    from datetime import datetime, timezone
+
+    from homeassistant.components import persistent_notification
+
+    from custom_components.compteur_eau_ia.logic import Verdict
+    from custom_components.compteur_eau_ia.manager import Reading
+
+    hass.config.media_dirs = {"local": str(tmp_path)}
+    await _setup_core(hass)
+    entry = await _run_wizard(hass)
+    await hass.async_block_till_done()
+    hass.config_entries.async_update_entry(entry, options={**entry.options, "keep_images": 5})
+    await hass.async_block_till_done()
+    manager = entry.runtime_data
+    cle = f"{DOMAIN}.{entry.entry_id}"
+    lecture = Reading(b"photo", "00122,000", True, 122.0, datetime(2026, 1, 2, tzinfo=timezone.utc))
+    await manager._save_rejected([lecture], Verdict.DECREASE)
+    dossier = Path(manager._rejected_dir())
+    assert len(list(dossier.iterdir())) == 2  # photo et réponse de l'IA
+
+    # Rechargement (et donc mise à jour) : tout est gardé
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert len(list(dossier.iterdir())) == 2 and hass_storage[cle]["data"]["index"] == 123.456
+    manager = entry.runtime_data
+
+    (dossier / "ma-photo.jpg").write_bytes(b"perso")
+    persistent_notification.async_create(hass, "Essai", notification_id=manager._decrease_notification)
+    persistent_notification.async_create(hass, "Autre", notification_id="autre")
+    await hass.config_entries.async_remove(entry.entry_id)
+    await hass.async_block_till_done()
+
+    # Une lecture commencée avant la suppression se termine après : elle n'écrit rien
+    await manager._save()
+    await manager._save_rejected([lecture], Verdict.DECREASE)
+    assert cle not in hass_storage
+    assert [f.name for f in dossier.iterdir()] == ["ma-photo.jpg"]  # fichier de l'utilisateur, gardé
+    assert set(persistent_notification._async_get_or_create_notifications(hass)) == {"autre"}
+
+    # Sans fichier de l'utilisateur, les dossiers vides partent aussi
+    from custom_components.compteur_eau_ia.manager import _remove_rejected
+
+    (dossier / "ma-photo.jpg").unlink()
+    _remove_rejected(str(dossier))
+    assert not dossier.exists() and not dossier.parent.exists() and tmp_path.exists()
+    _no_error(caplog)

@@ -45,6 +45,8 @@ Gardez votre firmware : l'intégration récupère la photo à l'adresse `http://
 
 Le reste a une valeur par défaut, dans **Réglages avancés** (replié) : intensité (40 %) et délai (1,5 s) du flash, intervalle (15 min), débit maximal plausible (3 m³/h pour une maison), délai de confirmation, photos conservées, précisions pour l'IA. Tout se modifie ensuite dans **Configurer**.
 
+**Suppression** : quand vous supprimez un compteur de Home Assistant, ses entités, ses données, ses photos rejetées dans Médias et sa notification sont effacées aussi. Retirez ensuite la carte de vos tableaux de bord.
+
 ## Carte
 
 La carte est fournie avec l'intégration, sans installation séparée : **Modifier le tableau de bord → Ajouter une carte → Compteur d'eau IA**. Elle trouve seule le compteur (choisissez-le dans l'éditeur s'il y en a plusieurs).

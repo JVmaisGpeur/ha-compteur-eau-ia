@@ -45,6 +45,8 @@ Keep your firmware: the integration fetches `http://MODULE_IP/capture_with_flash
 
 Everything else has a default value, under **Advanced settings** (collapsed): flash brightness (40 %) and delay (1.5 s), interval (15 min), maximum plausible flow (3 m³/h for a house), confirmation delay, photos kept, hints for the AI. Everything can be changed later under **Configure**.
 
+**Removal**: when you delete a meter from Home Assistant, its entities, data, rejected photos in Media and notification are erased too. Then remove the card from your dashboards.
+
 ## Card
 
 The card ships with the integration, nothing else to install: **Edit dashboard → Add card → Compteur d'eau IA**. It finds the meter by itself (pick it in the editor if there are several).
@@ -130,10 +132,11 @@ Do not add "Consumption today" to the Energy dashboard: it is meant for regular 
 ## How a reading is validated
 
 1. Photo (flash at the chosen brightness; with a Home Assistant camera the first image, often taken before the flash, is discarded), then the AI is asked for the index as text and "readable yes / no". An almost black photo is not sent to the AI: it counts as a doubtful reading ("Rejected: photo too dark" status if the second photo is dark too).
-2. The index is **accepted** if it is greater than or equal to the previous one and the rise matches a plausible flow. A drop of at most 3 units of the last digit is ignored (a wheel between two digits).
-3. Otherwise, a **second photo** after the confirmation delay (2 min by default). If it is fine it is kept; if the error is confirmed the reading is **rejected**: the index does not change, both photos are saved under **Media → compteur_eau_ia** with the AI answer, and the `compteur_eau_ia_rejected` event is fired.
-4. With no known index, the first index requires **two matching readings**.
-5. If the AI reads the same lower index three times in a row, a notification suggests **setting the index**: the stored index may have been wrong.
+2. Whole m³ only change every 1,000 litres: if the AI reads m³ lower than the last validated index (“0122” instead of “0123”) with the same decimals, the reading **confirms the index** instead of being rejected. The **rollover to the next m³** is recognised even if the AI still reads the old m³ (0123.004 after 0123.998): a rise of 100 L at most, kept after a matching second photo. The AI is also told the m³ of the last validated index. To read digits, prefer a “Flash” model (not “Lite”) with a temperature of 0 in the AI task.
+3. The index is **accepted** if it is greater than or equal to the previous one and the rise matches a plausible flow. A drop of at most 3 units of the last digit (and at least 1 litre) is ignored (a wheel between two digits).
+4. Otherwise, a **second photo** after the confirmation delay (2 min by default). If it is fine it is kept; if the error is confirmed the reading is **rejected**: the index does not change, both photos are saved under **Media → compteur_eau_ia** with the AI answer, and the `compteur_eau_ia_rejected` event is fired.
+5. With no known index, the first index requires **two matching readings**.
+6. If the AI reads the same lower index three times in a row, a notification suggests **setting the index**: the stored index may have been wrong.
 
 ## Setting the index
 
