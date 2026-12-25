@@ -110,6 +110,7 @@ async def test_options(hass: HomeAssistant, caplog) -> None:
 async def test_suppression_sans_reste(hass: HomeAssistant, hass_storage, tmp_path, caplog) -> None:
     """v1.2.0 : données, photos rejetées et notification partent avec le compteur, rien d'autre."""
     from datetime import datetime, timezone
+    from pathlib import Path
 
     from homeassistant.components import persistent_notification
 
