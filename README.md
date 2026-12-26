@@ -182,7 +182,7 @@ L'évènement `compteur_eau_ia_accepted` (index, previous) est émis à chaque i
 - Caméra **fixe et perpendiculaire** au compteur, à 8–12 cm ; mise au point de l'objectif de l'ESP32-CAM si l'image est floue.
 - **Reflets** : baissez l'intensité du flash en mode réglage, ou ajoutez un diffuseur (papier calque, scotch blanc) devant la LED.
 - Précisez la disposition dans **Précisions pour l'IA** si votre compteur est particulier, par exemple « The index is on the upper line ».
-- Gratuité : avec Gemini gratuit, une lecture toutes les 15 min reste loin des quotas. Une lecture douteuse coûte deux requêtes.
+- **Quota gratuit** : une lecture toutes les 15 min fait 96 requêtes par jour, et une lecture douteuse en coûte deux. L'offre gratuite de Gemini peut être bien plus basse : fin 2026, nous avons constaté 20 requêtes par jour avec un modèle « Flash ». Une fois le quota épuisé, les lectures échouent jusqu'à sa remise à zéro. Pour rester dans cette limite, réglez l'**intervalle** sur 90 min ou plus (16 lectures par jour), ou passez à l'offre payante. Les quotas dépendent du modèle et changent : vérifiez le vôtre dans Google AI Studio. Il est partagé avec les autres intégrations qui utilisent la même clé et le même modèle.
 
 ## Licence
 

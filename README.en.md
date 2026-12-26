@@ -169,7 +169,7 @@ actions:
 - Camera **fixed and perpendicular** to the meter, 8–12 cm away; adjust the ESP32-CAM lens focus if blurry.
 - **Glare**: lower the flash brightness or add a diffuser in front of the LED.
 - Describe unusual meters in **Extra hints for the AI**, e.g. "The index is on the upper line".
-- With free Gemini, one reading every 15 min stays far below the quotas. A doubtful reading costs two requests.
+- **Free quota**: one reading every 15 min makes 96 requests a day, and a doubtful reading costs two. Gemini's free tier can be much lower: in late 2026 we observed 20 requests a day with a “Flash” model. Once the quota is used up, readings fail until it resets. To stay within that limit, set the **interval** to 90 min or more (16 readings a day), or switch to the paid tier. Quotas depend on the model and change over time: check yours in Google AI Studio. It is shared with other integrations using the same key and model.
 
 ## License
 
